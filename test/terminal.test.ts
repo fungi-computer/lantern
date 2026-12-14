@@ -1,17 +1,19 @@
+import { stripVTControlCharacters } from "node:util";
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import { Cli } from "../src/index.js";
-import { fungiWordmark, renderBanner, vishnuWordmark } from "../src/banner.js";
+import { Cli, isCancel } from "../src/index.js";
+import { renderBanner } from "../src/banner.js";
 
 describe("family terminal presentation", () => {
-  it("keeps retained wordmark spacing at the sixty-column boundary", () => {
+  it("uses a one-line Fungi label at the sixty-column boundary", () => {
     const banner = renderBanner({
       brand: "fungi",
       columns: 60,
       interactive: true,
       noColor: false,
     });
-    expect(banner).toBe(`\u001b[38;2;249;130;132m${fungiWordmark}\u001b[0m`);
+    expect(banner).toBe(`\u001b[38;2;249;130;132mfungi\n\u001b[0m`);
+    expect(banner).not.toContain(",d8888b");
     const narrow = renderBanner({
       brand: "vishnu",
       columns: 59,
@@ -21,13 +23,29 @@ describe("family terminal presentation", () => {
     expect(narrow).toBe("vishnu\n");
   });
 
-  it("gives Vishnu its own tint and the Fungi canvas height within sixty columns", () => {
-    expect(vishnuWordmark.split("\n")).toHaveLength(
-      fungiWordmark.split("\n").length,
-    );
-    expect(
-      Math.max(...vishnuWordmark.split("\n").map((line) => line.length)),
-    ).toBeLessThanOrEqual(60);
+  it("uses one plain label for every brand, width and terminal mode", () => {
+    for (const [brand, label] of [
+      ["fungi", "fungi"],
+      ["vishnu", "vishnu"],
+      ["computer", "Fungi Computer"],
+    ] as const) {
+      for (const columns of [40, 59, 60, 120]) {
+        for (const interactive of [false, true]) {
+          for (const noColor of [false, true]) {
+            const banner = renderBanner({
+              brand,
+              columns,
+              interactive,
+              noColor,
+            });
+            expect(stripVTControlCharacters(banner)).toBe(`${label}\n`);
+          }
+        }
+      }
+    }
+  });
+
+  it("retains the Vishnu tint on its one-line label", () => {
     expect(
       renderBanner({
         brand: "vishnu",
@@ -35,37 +53,7 @@ describe("family terminal presentation", () => {
         interactive: true,
         noColor: false,
       }),
-    ).toBe(`\u001b[38;2;137;180;250m${vishnuWordmark}\u001b[0m`);
-  });
-
-  it("omits Computer art on narrow terminals and keeps its wide wordmark", () => {
-    expect(
-      renderBanner({
-        brand: "computer",
-        columns: 59,
-        interactive: true,
-        noColor: false,
-      }),
-    ).toBe("");
-    expect(
-      renderBanner({
-        brand: "computer",
-        columns: 60,
-        interactive: true,
-        noColor: false,
-      }),
-    ).toBe(`\u001b[38;2;249;130;132m${fungiWordmark}\u001b[0m`);
-    for (const changes of [{ noColor: true }, { interactive: false }]) {
-      expect(
-        renderBanner({
-          brand: "computer",
-          columns: 80,
-          interactive: true,
-          noColor: false,
-          ...changes,
-        }),
-      ).toBe("Fungi Computer\n");
-    }
+    ).toBe("\u001b[38;2;137;180;250mvishnu\n\u001b[0m");
   });
 
   it("uses plain names for pipes and NO_COLOR, and CRLF for raw PTYs", () => {
@@ -277,4 +265,58 @@ describe("family terminal presentation", () => {
     expect(transcript).toContain("Next step");
     expect(transcript).toContain("Try --port 8788.");
   });
+});
+
+for (const [keyName, key] of [
+  ["Esc", "\u001b"],
+  ["Ctrl-C", "\u0003"],
+] as const) {
+  it.each(["select", "password"] as const)(
+    `${keyName} leaves no cancelled answer row for %s`,
+    async (kind) => {
+      const input = new PassThrough(),
+        output = new PassThrough();
+      let text = "",
+        sent = false;
+      output.on("data", (chunk: Buffer) => {
+        const rendered = chunk.toString();
+        text += rendered;
+        if (!sent && rendered.includes("Choose a value")) {
+          sent = true;
+          queueMicrotask(() => input.write(key));
+        }
+      });
+      const cli = new Cli({ brand: "fungi", input, output, interactive: true });
+      const answer = await (kind === "select"
+        ? cli.select({
+            message: "Choose a value",
+            options: [{ value: "first", label: "First" }],
+          })
+        : cli.password({ message: "Choose a value" }));
+      expect(isCancel(answer)).toBe(true);
+      expect(stripVTControlCharacters(text)).not.toContain("Cancelled");
+      expect(stripVTControlCharacters(text)).not.toContain("■  Choose a value");
+    },
+  );
+}
+
+it("password rendering keeps the value masked and explains Back", async () => {
+  const input = new PassThrough(),
+    output = new PassThrough();
+  let text = "",
+    sent = false;
+  output.on("data", (chunk: Buffer) => {
+    const rendered = chunk.toString();
+    text += rendered;
+    if (!sent && rendered.includes("Enter a secret")) {
+      sent = true;
+      queueMicrotask(() => input.write("synthetic-secret-value\r"));
+    }
+  });
+  const cli = new Cli({ brand: "fungi", input, output, interactive: true });
+  expect(await cli.password({ message: "Enter a secret" })).toBe(
+    "synthetic-secret-value",
+  );
+  expect(text).not.toContain("synthetic-secret-value");
+  expect(text).toContain("Esc to go back");
 });

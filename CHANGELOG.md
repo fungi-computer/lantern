@@ -1,5 +1,15 @@
 # @fungi.computer/lantern
 
+## 0.4.4
+
+### Patch Changes
+
+- Changes since 0.4.3:
+
+  - fix: distinguish setup interrupts from back navigation
+  - fix: clarify key permissions and remove terminal art
+  - fix: keep terminal sign-in honest and setup recoverable
+
 ## 0.4.3
 
 ### Patch Changes

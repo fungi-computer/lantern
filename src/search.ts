@@ -85,7 +85,7 @@ export async function searchChoices(
     },
     render() {
       const heading = `${symbol(this.state)}  ${options.message}`;
-      if (this.state === "cancel") return `${heading}\n   Cancelled`;
+      if (this.state === "cancel") return "";
       if (this.state === "submit") {
         const selected = rows.find((row) => row.value === this.focusedValue);
         return `${heading}\n   ${selected?.label ?? ""}`;
@@ -123,7 +123,7 @@ export async function searchChoices(
           .flatMap((line) => line.split("\n"))
           .map((line) => `│  ${line}`),
         "│",
-        `│  ${styleText("dim", "↑↓ choose · Enter select · Esc cancel")}`,
+        `│  ${styleText("dim", "↑↓ choose · Enter select · Esc back")}`,
         "└",
       ].join("\n");
     },

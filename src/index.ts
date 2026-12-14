@@ -2,6 +2,7 @@ import process from "node:process";
 import type { Readable, Writable } from "node:stream";
 import { ReadStream, WriteStream } from "node:tty";
 import * as prompts from "@clack/prompts";
+import { selectPrompt, passwordPrompt } from "./prompts.js";
 import { renderBanner, type CliBrand } from "./banner.js";
 import { searchChoices, type SearchOptions } from "./search.js";
 export type { SearchChoice, SearchOptions } from "./search.js";
@@ -61,11 +62,7 @@ export class Cli {
     options: prompts.SelectOptions<Value>,
   ): Promise<Value | symbol> {
     this.requireTerminal();
-    return prompts.select({
-      ...options,
-      input: this.input,
-      output: this.output,
-    });
+    return selectPrompt(options, this.input, this.output);
   }
 
   text(options: prompts.TextOptions): Promise<string | symbol> {
@@ -80,11 +77,7 @@ export class Cli {
 
   password(options: prompts.PasswordOptions): Promise<string | symbol> {
     this.requireTerminal();
-    return prompts.password({
-      ...options,
-      input: this.input,
-      output: this.output,
-    });
+    return passwordPrompt(options, this.input, this.output);
   }
 
   confirm(options: prompts.ConfirmOptions): Promise<boolean | symbol> {

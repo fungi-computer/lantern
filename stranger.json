@@ -2,14 +2,12 @@
   "expectedTarballFiles": [
     "package/LICENSE",
     "package/README.md",
-    "package/dist/art/ascii-fungi.d.ts",
-    "package/dist/art/ascii-fungi.js",
-    "package/dist/art/vishnu.d.ts",
-    "package/dist/art/vishnu.js",
     "package/dist/banner.d.ts",
     "package/dist/banner.js",
     "package/dist/index.d.ts",
     "package/dist/index.js",
+    "package/dist/prompts.d.ts",
+    "package/dist/prompts.js",
     "package/dist/search.d.ts",
     "package/dist/search.js",
     "package/docs/api/README.md",
@@ -77,5 +75,8 @@
         ]
       }
     }
+  },
+  "consumerDevDependencies": {
+    "@types/node": "24.13.3"
   }
 }

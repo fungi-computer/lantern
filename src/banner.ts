@@ -1,8 +1,4 @@
 import { terminalPalette } from "@fungi.computer/stipe";
-import { fungiWordmark } from "./art/ascii-fungi.js";
-import { vishnuWordmark } from "./art/vishnu.js";
-
-export { fungiWordmark, vishnuWordmark };
 
 /** Semantic colors from the Stipe palette; internal to colorizeBanner. */
 const cliColors = terminalPalette("mocha");
@@ -15,37 +11,13 @@ export type BannerOptions = {
   rawPty?: boolean;
 };
 
-/**
- * Per-brand presentation: the wide art, the plain-text label for
- * pipes and `NO_COLOR`, and whether that label still follows a narrow terminal.
- */
-const brandArt = {
-  fungi: {
-    wide: fungiWordmark,
-    label: "fungi",
-    narrowLabel: true,
-  },
-  vishnu: {
-    wide: vishnuWordmark,
-    label: "vishnu",
-    narrowLabel: true,
-  },
-  /** The Computer welcome shows its own name below the wide wordmark. */
-  computer: {
-    wide: fungiWordmark,
-    label: "Fungi Computer",
-    narrowLabel: false,
-  },
-} as const satisfies Record<
-  CliBrand,
-  {
-    wide: string;
-    label: string;
-    narrowLabel: boolean;
-  }
->;
+const brandLabels = {
+  fungi: "fungi",
+  vishnu: "vishnu",
+  computer: "Fungi Computer",
+} as const satisfies Record<CliBrand, string>;
 
-/** A single truecolor wrap retains every space of the original art. */
+/** Apply the brand tint to a terminal label. */
 export function colorizeBanner(art: string, brand: CliBrand = "fungi"): string {
   const primary = brand === "vishnu" ? cliColors?.blue : cliColors?.primary;
   if (primary === undefined) return art;
@@ -57,12 +29,10 @@ export function colorizeBanner(art: string, brand: CliBrand = "fungi"): string {
 
 /** Browser-safe renderer. Raw terminal writes need CRLF; ordinary TTYs own ONLCR. */
 export function renderBanner(options: BannerOptions): string {
-  const { label, narrowLabel, wide } = brandArt[options.brand];
-  let banner: string;
-  if (!options.interactive || options.noColor) banner = `${label}\n`;
-  else {
-    banner = options.columns < 60 ? "" : colorizeBanner(wide, options.brand);
-    if (options.columns < 60 && narrowLabel) banner += `${label}\n`;
-  }
+  const label = `${brandLabels[options.brand]}\n`;
+  const banner =
+    !options.interactive || options.noColor || options.columns < 60
+      ? label
+      : colorizeBanner(label, options.brand);
   return options.rawPty ? banner.replace(/\r?\n/gu, "\r\n") : banner;
 }

@@ -56,26 +56,6 @@ noColor: boolean;
 optional rawPty?: boolean;
 ```
 
-## Variables
-
-### fungiWordmark
-
-```ts
-const fungiWordmark: "\n\n     ,d8888b                               d8,\n     88P'                                 `8P\n  d888888P\n    ?88'    ?88   d8P  88bd88b  d888b8b    88b\n    88P     d88   88   88P' ?8bd8P' ?88    88P\n   d88      ?8(  d88  d88   88P88b  ,88b  d88\n  d88'      `?88P'?8bd88'   88b`?88P'`88bd88'\n                                    )88\n                                   ,88P\n                               `?8888P\n";
-```
-
-Retained Botanical terminal art; spacing is part of the image.
-
----
-
-### vishnuWordmark
-
-```ts
-const vishnuWordmark: "\n\n             d8,         d8b\n            `8P          ?88\n                          88b\n  ?88   d8P  88b .d888b,  888888b   88bd88b ?88   d8P\n  d88  d8P'  88P ?8b,     88P `?8b  88P' ?8bd88   88\n  ?8b ,88'  d88    `?8b  d88   88P d88   88P?8(  d88\n  `?888P'  d88' `?888P' d88'   88bd88'   88b`?88P'?8b\n\n\n\n";
-```
-
-Whimsy lettering, matching the retained Fungi mark's ten-line canvas.
-
 ## Functions
 
 ### colorizeBanner()
@@ -84,7 +64,7 @@ Whimsy lettering, matching the retained Fungi mark's ten-line canvas.
 function colorizeBanner(art, brand?): string;
 ```
 
-A single truecolor wrap retains every space of the original art.
+Apply the brand tint to a terminal label.
 
 #### Parameters
 
