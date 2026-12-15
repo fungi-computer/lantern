@@ -1,5 +1,13 @@
 # @fungi.computer/lantern
 
+## 0.4.7
+
+### Patch Changes
+
+- Changes since 0.4.6:
+
+  - fix(tui): keep empty resume guidance readable in narrow terminals
+
 ## 0.4.6
 
 ### Patch Changes

@@ -2,6 +2,7 @@ import process from "node:process";
 import type { Readable, Writable } from "node:stream";
 import { ReadStream, WriteStream } from "node:tty";
 import * as prompts from "@clack/prompts";
+import { wrapTextWithPrefix } from "@clack/core";
 import { selectPrompt, textPrompt, passwordPrompt } from "./prompts.js";
 import { renderBanner, type CliBrand } from "./banner.js";
 import { searchChoices, type SearchOptions } from "./search.js";
@@ -91,6 +92,11 @@ export class Cli {
       input: this.input,
       output: this.output,
     });
+  }
+
+  /** Plain terminal text, word-wrapped by the shared prompt layout. */
+  message(message: string): void {
+    this.output.write(`${wrapTextWithPrefix(this.output, message, "")}\n`);
   }
 
   info(message: string): void {

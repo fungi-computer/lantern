@@ -144,6 +144,24 @@ confirm(options): Promise<boolean | symbol>;
 
 `Promise`\<`boolean` \| `symbol`\>
 
+##### message()
+
+```ts
+message(message): void;
+```
+
+Plain terminal text, word-wrapped by the shared prompt layout.
+
+###### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `message` | `string` |
+
+###### Returns
+
+`void`
+
 ##### info()
 
 ```ts
