@@ -1,5 +1,13 @@
 # @fungi.computer/lantern
 
+## 0.4.6
+
+### Patch Changes
+
+- Changes since 0.4.5:
+
+  - fix(tui): show resume guidance only after opening a session
+
 ## 0.4.5
 
 ### Patch Changes
