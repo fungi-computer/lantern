@@ -19,7 +19,11 @@
   "runtimeFixture": "test/stranger/runtime.mjs",
   "typechecks": [
     {
-      "fixture": "test/stranger/consumer.mts"
+      "fixture": "test/stranger/consumer.mts",
+      "environment": {
+        "types": ["node"],
+        "lib": ["ES2024"]
+      }
     }
   ],
   "docs": {
@@ -48,7 +52,7 @@
           {
             "title": "Render a banner without prompts",
             "href": "/api/banner/",
-            "description": "renderBanner draws brand art for interactive or piped output."
+            "description": "renderBanner draws a single brand label for interactive or piped output."
           },
           {
             "title": "Report pass/fail checks",

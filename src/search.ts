@@ -49,6 +49,7 @@ export async function searchChoices(
   options: SearchOptions,
   input: Readable,
   output: Writable,
+  cancelHint = "Esc cancel · Ctrl+C exit",
 ): Promise<string | symbol> {
   let expanded = false;
   const rows: Row[] = options.choices.map((choice, value) => ({
@@ -123,7 +124,7 @@ export async function searchChoices(
           .flatMap((line) => line.split("\n"))
           .map((line) => `│  ${line}`),
         "│",
-        `│  ${styleText("dim", "↑↓ choose · Enter select · Esc back")}`,
+        `│  ${styleText("dim", `↑↓ choose · Enter · ${cancelHint}`)}`,
         "└",
       ].join("\n");
     },

@@ -2,7 +2,7 @@ import process from "node:process";
 import type { Readable, Writable } from "node:stream";
 import { ReadStream, WriteStream } from "node:tty";
 import * as prompts from "@clack/prompts";
-import { selectPrompt, passwordPrompt } from "./prompts.js";
+import { selectPrompt, textPrompt, passwordPrompt } from "./prompts.js";
 import { renderBanner, type CliBrand } from "./banner.js";
 import { searchChoices, type SearchOptions } from "./search.js";
 export type { SearchChoice, SearchOptions } from "./search.js";
@@ -17,6 +17,8 @@ export type CliOptions = {
   output?: Writable;
   interactive?: boolean;
   columns?: number;
+  /** Contextual cancellation help, rendered by each prompt. */
+  cancelHint?: string;
 };
 
 /** Own terminal presentation; callers retain commands, credentials and state. */
@@ -27,6 +29,7 @@ export class Cli {
   private readonly noColor: boolean;
   private readonly brand: CliBrand;
   private readonly columns: number;
+  private readonly cancelHint: string;
 
   constructor(options: CliOptions) {
     this.input = options.input ?? process.stdin;
@@ -40,6 +43,7 @@ export class Cli {
     this.noColor =
       process.env.NO_COLOR !== undefined || process.env.TERM === "dumb";
     this.brand = options.brand;
+    this.cancelHint = options.cancelHint ?? "Esc to go back · Ctrl+C exit";
     this.columns =
       options.columns ??
       (this.output instanceof WriteStream ? this.output.columns : 80);
@@ -62,22 +66,22 @@ export class Cli {
     options: prompts.SelectOptions<Value>,
   ): Promise<Value | symbol> {
     this.requireTerminal();
-    return selectPrompt(options, this.input, this.output);
+    return selectPrompt(options, this.input, this.output, this.cancelHint);
   }
 
   text(options: prompts.TextOptions): Promise<string | symbol> {
     this.requireTerminal();
-    return prompts.text({ ...options, input: this.input, output: this.output });
+    return textPrompt(options, this.input, this.output, this.cancelHint);
   }
 
   search(options: SearchOptions): Promise<string | symbol> {
     this.requireTerminal();
-    return searchChoices(options, this.input, this.output);
+    return searchChoices(options, this.input, this.output, this.cancelHint);
   }
 
   password(options: prompts.PasswordOptions): Promise<string | symbol> {
     this.requireTerminal();
-    return passwordPrompt(options, this.input, this.output);
+    return passwordPrompt(options, this.input, this.output, this.cancelHint);
   }
 
   confirm(options: prompts.ConfirmOptions): Promise<boolean | symbol> {

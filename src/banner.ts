@@ -29,10 +29,11 @@ export function colorizeBanner(art: string, brand: CliBrand = "fungi"): string {
 
 /** Browser-safe renderer. Raw terminal writes need CRLF; ordinary TTYs own ONLCR. */
 export function renderBanner(options: BannerOptions): string {
-  const label = `${brandLabels[options.brand]}\n`;
-  const banner =
-    !options.interactive || options.noColor || options.columns < 60
-      ? label
-      : colorizeBanner(label, options.brand);
+  const label = brandLabels[options.brand];
+  const styled =
+    options.interactive && !options.noColor && options.columns >= 60
+      ? colorizeBanner(label, options.brand)
+      : label;
+  const banner = `${styled}\n`;
   return options.rawPty ? banner.replace(/\r?\n/gu, "\r\n") : banner;
 }

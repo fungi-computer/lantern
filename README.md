@@ -1,12 +1,12 @@
 # Lantern (`@fungi.computer/lantern`)
 
-Lantern gives Fungi's command-line tools the same wordmark, prompts and progress
-messages, so every command feels alike.
+Lantern gives Fungi's command-line tools the same brand label, prompts and
+progress messages, so every command feels alike.
 
 ```mermaid
 flowchart LR
   Command[A Fungi command] --> Lantern
-  Lantern --> Terminal[Wordmark, prompts, progress]
+  Lantern --> Terminal[Brand label, prompts, progress]
   Lantern -->|piped or noninteractive| Plain[Plain lines]
 ```
 
@@ -40,7 +40,7 @@ noninteractive task output in [`test/terminal.test.ts`](test/terminal.test.ts).
 
 ### Show a welcome banner and a task
 
-`cli.welcome` and `cli.task` print the wordmark and a progress line. See the
+`cli.welcome` and `cli.task` print the brand label and a progress line. See the
 Quick start.
 
 ### Print a checklist
@@ -60,14 +60,14 @@ See Limits and errors.
 
 ### Overview
 
-Lantern provides terminal wordmarks, prompts and progress. Most people want
+Lantern provides terminal brand labels, prompts and progress. Most people want
 [Oyster](https://docs.fungi.computer/oyster/) to run Apps or
 [Shiitake](https://docs.fungi.computer/shiitake/) to run Agents.
 
-Lantern gives Fungi command-line tools shared wordmarks, prompts, and progress
-messages, so every command looks and feels the same without rebuilding terminal
-presentation from scratch. It handles terminal presentation. Each command owns
-its own work, credentials, persistence, and conversation state.
+Lantern gives Fungi command-line tools shared brand labels, prompts, and
+progress messages, so every command looks and feels the same without rebuilding
+terminal presentation from scratch. It handles terminal presentation. Each
+command owns its own work, credentials, persistence, and conversation state.
 
 ## Install or set up
 
@@ -101,19 +101,23 @@ of animating a spinner.
 names. It displays group headings and can collapse one group behind a counted
 disclosure row. Typing searches every choice, including collapsed choices. Enter
 expands the disclosure or selects a choice. Callers own the catalog and group
-membership. Clack owns input, navigation and cancellation.
+membership. Clack owns input, navigation and cancellation. Select, text,
+password and search prompts clear their active question on cancellation without
+displaying an answer the user did not submit. `CliOptions.cancelHint` sets
+contextual cancellation help; the default is “Esc to go back · Ctrl+C exit”.
+Callers still decide whether cancellation returns to a previous question or ends
+their command.
 
-`renderBanner` is the browser-safe rendering entrypoint. It chooses a brand's
-wide or compact art for interactive terminals, and a plain brand label for piped
-or no-color output. Widths below 60 columns use compact art where available;
-Computer omits its art at narrow widths. Set `rawPty: true` when writing
-directly to a raw pseudo-terminal to receive CRLF line endings.
+`renderBanner` is the browser-safe rendering entrypoint. It prints one brand
+label in the brand colour, or plain text for piped or no-color output. Set
+`rawPty: true` when writing directly to a raw pseudo-terminal to receive CRLF
+line endings.
 
 ## API reference
 
 See the generated [Lantern API reference](docs/api/index.md) and the
 [banner reference](docs/api/banner.md). The `./banner` entrypoint exports
-`renderBanner` and the art strings.
+`renderBanner` and `colorizeBanner`.
 
 ## Examples and checks
 
@@ -133,9 +137,8 @@ line when it throws. Noninteractive confirmation always declines, and prompt
 methods that could consume piped input refuse to run. Use explicit command
 options for automation.
 
-The banner renderer selects existing art and wraps it with Stipe's semantic
-palette. It does not start a shell or own terminal greeting timing or
-reconnection behavior.
+The banner renderer prints a single brand label in Stipe's semantic palette. It
+does not start a shell or own terminal greeting timing or reconnection behavior.
 
 ## Contribute and license
 

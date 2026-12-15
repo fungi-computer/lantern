@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { PassThrough } from "node:stream";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Cli, isCancel } from "../src/index.js";
 import { renderBanner } from "../src/banner.js";
 
@@ -12,7 +12,7 @@ describe("family terminal presentation", () => {
       interactive: true,
       noColor: false,
     });
-    expect(banner).toBe(`\u001b[38;2;249;130;132mfungi\n\u001b[0m`);
+    expect(banner).toBe(`\u001b[38;2;249;130;132mfungi\u001b[0m\n`);
     expect(banner).not.toContain(",d8888b");
     const narrow = renderBanner({
       brand: "vishnu",
@@ -53,7 +53,7 @@ describe("family terminal presentation", () => {
         interactive: true,
         noColor: false,
       }),
-    ).toBe("\u001b[38;2;137;180;250mvishnu\n\u001b[0m");
+    ).toBe("\u001b[38;2;137;180;250mvishnu\u001b[0m\n");
   });
 
   it("uses plain names for pipes and NO_COLOR, and CRLF for raw PTYs", () => {
@@ -134,6 +134,8 @@ describe("family terminal presentation", () => {
   });
 
   it("wraps a link label in an OSC 8 hyperlink only when the terminal can show it", () => {
+    vi.stubEnv("NO_COLOR", undefined);
+    vi.stubEnv("TERM", "xterm-256color");
     const interactive = new Cli({
       brand: "fungi",
       output: new PassThrough(),
@@ -319,4 +321,99 @@ it("password rendering keeps the value masked and explains Back", async () => {
   );
   expect(text).not.toContain("synthetic-secret-value");
   expect(text).toContain("Esc to go back");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+it("uses one-line labels at every terminal size, with no ASCII art", () => {
+  for (const brand of ["fungi", "vishnu", "computer"] as const)
+    for (const columns of [40, 60, 120])
+      for (const interactive of [false, true]) {
+        const banner = renderBanner({
+          brand,
+          columns,
+          interactive,
+          noColor: true,
+        });
+        expect(banner).toBe(
+          `${brand === "computer" ? "Fungi Computer" : brand}\n`,
+        );
+        const colored = renderBanner({
+          brand,
+          columns,
+          interactive,
+          noColor: false,
+        });
+        expect(colored.split("\n")).toHaveLength(2);
+      }
+});
+
+it("keeps the setup label on one line at the sixty-column boundary", () => {
+  for (const [brand, columns] of [
+    ["fungi", 60],
+    ["vishnu", 59],
+  ] as const) {
+    const banner = renderBanner({
+      brand,
+      columns,
+      interactive: true,
+      noColor: false,
+    });
+    expect(stripVTControlCharacters(banner)).toBe(`${brand}\n`);
+    expect(banner).not.toContain(",d8888b");
+  }
+});
+
+it("ends raw PTY labels with one CRLF", () => {
+  for (const brand of ["fungi", "vishnu", "computer"] as const) {
+    const banner = renderBanner({
+      brand,
+      columns: 120,
+      interactive: true,
+      noColor: false,
+      rawPty: true,
+    });
+    expect(banner.endsWith("\r\n")).toBe(true);
+    expect(banner.split("\r\n")).toHaveLength(2);
+    expect(banner).not.toContain("\r\r\n");
+  }
+});
+
+it("wraps a link label in an OSC 8 hyperlink only when the terminal can show it", () => {
+  vi.stubEnv("NO_COLOR", undefined);
+  vi.stubEnv("TERM", "xterm-256color");
+  const interactive = new Cli({
+    brand: "fungi",
+    output: new PassThrough(),
+    interactive: true,
+  });
+  const wrapped = interactive.link(
+    "Open sign-in page",
+    "https://example.com/a",
+  );
+  expect(wrapped).toBe(
+    "\u001B]8;;https://example.com/a\u0007Open sign-in page\u001B]8;;\u0007",
+  );
+  const piped = new Cli({
+    brand: "fungi",
+    output: new PassThrough(),
+    interactive: false,
+  });
+  expect(piped.link("Open sign-in page", "https://example.com/a")).toBe(
+    "Open sign-in page",
+  );
+  process.env.NO_COLOR = "1";
+  try {
+    const noColor = new Cli({
+      brand: "fungi",
+      output: new PassThrough(),
+      interactive: true,
+    });
+    expect(noColor.link("Open sign-in page", "https://example.com/a")).toBe(
+      "Open sign-in page",
+    );
+  } finally {
+    delete process.env.NO_COLOR;
+  }
 });

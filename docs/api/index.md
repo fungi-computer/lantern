@@ -386,6 +386,14 @@ optional interactive?: boolean;
 optional columns?: number;
 ```
 
+##### cancelHint?
+
+```ts
+optional cancelHint?: string;
+```
+
+Contextual cancellation help, rendered by each prompt.
+
 ---
 
 ### SearchChoice
