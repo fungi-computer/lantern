@@ -1,5 +1,14 @@
 # @fungi.computer/lantern
 
+## 0.4.9
+
+### Patch Changes
+
+- Changes since 0.4.8:
+
+  - fix(spore): keep retry commands intact when pasted
+  - fix(spore): make terminal sign-in cancellation clear
+
 ## 0.4.8
 
 ### Patch Changes

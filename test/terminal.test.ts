@@ -123,7 +123,7 @@ describe("family terminal presentation", () => {
     const url =
       "https://auth.openai.com/api/accounts/authorize?very=long&token=abc";
     cli.info("Sign in to OpenAI\nOpen sign-in page");
-    cli.url(url);
+    cli.literal(url);
     cli.info("Waiting for the browser…");
     const lines = transcript.split("\n");
     // One line: the frame bar, then the whole URL; no "●" status symbol.
@@ -378,4 +378,63 @@ it("ends raw PTY labels with one CRLF", () => {
     expect(banner.split("\r\n")).toHaveLength(2);
     expect(banner).not.toContain("\r\r\n");
   }
+});
+
+it.each([80, 120])(
+  "FTUX prose wraps at word boundaries at %i columns without breaking URLs",
+  (columns) => {
+    const output = Object.assign(new PassThrough(), { columns });
+    let shown = "";
+    output.on("data", (value: Buffer) => {
+      shown += value.toString();
+    });
+    const cli = new Cli({ brand: "fungi", output, interactive: true, columns });
+    const prose =
+      "Waiting for the browser… Complete sign-in in your browser. If the callback does not complete, paste the final redirect URL here.";
+    const url = "https://example.test/authorize?" + "copyable".repeat(30);
+    cli.info(prose);
+    const lines = stripVTControlCharacters(shown)
+      .split("\n")
+      .filter((line) => line.includes("  "))
+      .map((line) => line.slice(3));
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.every((line) => line.length <= columns - 3)).toBe(true);
+    expect(lines.join(" ")).toBe(prose);
+    for (const line of lines)
+      for (const word of line.split(" "))
+        expect(prose.split(" ")).toContain(word);
+    cli.literal(url);
+    expect(stripVTControlCharacters(shown).split("\n")).toContain(`│  ${url}`);
+    // Width follows the real output after a resize, not the initial columns.
+    output.columns = 60;
+    shown = "";
+    cli.info(prose);
+    expect(
+      stripVTControlCharacters(shown)
+        .split("\n")
+        .every((line) => line.length <= 60),
+    ).toBe(true);
+  },
+);
+
+it("review cancellation prose keeps every wrapped continuation in its frame", () => {
+  const output = Object.assign(new PassThrough(), { columns: 80 });
+  let shown = "";
+  output.on("data", (value: Buffer) => {
+    shown += value.toString();
+  });
+  const cli = new Cli({
+    brand: "fungi",
+    output,
+    interactive: true,
+    columns: 80,
+  });
+  cli.cancel(
+    "Sign-in cancelled. To try again, run fungi login --provider fungi --hub https://staging.fungi.computer",
+  );
+  const lines = stripVTControlCharacters(shown).split("\n").filter(Boolean);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines[0]?.startsWith("└  ")).toBe(true);
+  expect(lines.slice(1).every((line) => line.startsWith("│  "))).toBe(true);
+  expect(lines.every((line) => line.length <= 80)).toBe(true);
 });

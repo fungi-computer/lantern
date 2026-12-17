@@ -178,22 +178,22 @@ info(message): void;
 
 `void`
 
-##### url()
+##### literal()
 
 ```ts
-url(url): void;
+literal(value): void;
 ```
 
-Show a URL inside the prompt frame as one unbroken line. `info()` and `step()`
-add a status symbol; this keeps only the frame's "│" bar before the URL and
-never inserts a line break, so the terminal soft-wraps it and a selection from
-its first character copies the whole URL.
+Show copyable text (a URL or command) as one unbroken logical line. `info()` and
+`step()` add a status symbol; this keeps only the frame's "│" bar before the
+value and never inserts a line break, so the terminal soft-wraps it and a
+selection from its first character copies the whole value.
 
 ###### Parameters
 
 | Parameter | Type     |
 | --------- | -------- |
-| `url`     | `string` |
+| `value`   | `string` |
 
 ###### Returns
 

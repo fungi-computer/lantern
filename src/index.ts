@@ -1,9 +1,10 @@
 import process from "node:process";
 import type { Readable, Writable } from "node:stream";
 import { ReadStream, WriteStream } from "node:tty";
+import { getColumns } from "@clack/core";
 import * as prompts from "@clack/prompts";
-import { wrapTextWithPrefix } from "@clack/core";
 import { selectPrompt, textPrompt, passwordPrompt } from "./prompts.js";
+import { wrapAnsi } from "fast-wrap-ansi";
 import { renderBanner, type CliBrand } from "./banner.js";
 import { searchChoices, type SearchOptions } from "./search.js";
 export type { SearchChoice, SearchOptions } from "./search.js";
@@ -96,24 +97,25 @@ export class Cli {
 
   /** Plain terminal text, word-wrapped by the shared prompt layout. */
   message(message: string): void {
-    this.output.write(`${wrapTextWithPrefix(this.output, message, "")}\n`);
+    this.output.write(`${this.prose(message, 0)}\n`);
   }
 
   info(message: string): void {
-    if (this.interactive) prompts.log.info(message, { output: this.output });
+    if (this.interactive)
+      prompts.log.info(this.prose(message), { output: this.output });
     else this.output.write(`${message}\n`);
   }
 
   /**
-   * Show a URL inside the prompt frame as one unbroken line. `info()` and
+   * Show copyable text (a URL or command) as one unbroken logical line. `info()` and
    * `step()` add a status symbol; this keeps only the frame's "│" bar before
-   * the URL and never inserts a line break, so the terminal soft-wraps it and
-   * a selection from its first character copies the whole URL.
+   * the value and never inserts a line break, so the terminal soft-wraps it and
+   * a selection from its first character copies the whole value.
    */
-  url(url: string): void {
+  literal(value: string): void {
     if (this.interactive)
-      prompts.log.message(url, { output: this.output, spacing: 0 });
-    else this.output.write(`${url}\n`);
+      prompts.log.message(value, { output: this.output, spacing: 0 });
+    else this.output.write(`${value}\n`);
   }
 
   /**
@@ -143,31 +145,37 @@ export class Cli {
   /** A non-fatal problem and the exact step that works around it. */
   warn(title: string, next: string): void {
     if (this.interactive) {
-      prompts.log.warn(title, { output: this.output });
-      prompts.log.message(next, { output: this.output, spacing: 0 });
+      prompts.log.warn(this.prose(title), { output: this.output });
+      prompts.log.message(this.prose(next), {
+        output: this.output,
+        spacing: 0,
+      });
     } else this.output.write(`warning: ${title}\n  next: ${next}\n`);
   }
 
   /** A failure and the exact next step, for the end of a failed command. */
   problem(title: string, next: string): void {
     if (this.interactive) {
-      prompts.cancel(title, { output: this.output });
+      prompts.cancel(this.prose(title, 3, "│  "), { output: this.output });
       prompts.note(next, "Next step", { output: this.output });
     } else this.output.write(`error: ${title}\n  next: ${next}\n`);
   }
 
   step(message: string): void {
-    if (this.interactive) prompts.log.step(message, { output: this.output });
+    if (this.interactive)
+      prompts.log.step(this.prose(message), { output: this.output });
     else this.output.write(`${message}\n`);
   }
 
   outro(message: string): void {
-    if (this.interactive) prompts.outro(message, { output: this.output });
+    if (this.interactive)
+      prompts.outro(this.prose(message, 3, "│  "), { output: this.output });
     else this.output.write(`${message}\n`);
   }
 
   cancel(message: string): void {
-    if (this.interactive) prompts.cancel(message, { output: this.output });
+    if (this.interactive)
+      prompts.cancel(this.prose(message, 3, "│  "), { output: this.output });
     else this.output.write(`${message}\n`);
   }
 
@@ -207,9 +215,19 @@ export class Cli {
       const message = `${ok ? "PASS" : "FAIL"} ${label}: ${detail}`;
       if (this.interactive) {
         const report = ok ? prompts.log.success : prompts.log.error;
-        report(message, { output: this.output });
+        report(this.prose(message), { output: this.output });
       } else this.output.write(`${message}\n`);
     };
+  }
+
+  /** Clack adds a three-column gutter; Copyable text uses literal() instead of prose. */
+  private prose(message: string, gutter = 3, continuation = ""): string {
+    if (!this.interactive) return message;
+    const columns =
+      "columns" in this.output ? getColumns(this.output) : this.columns;
+    return wrapAnsi(message, Math.max(1, columns - gutter), {
+      hard: false,
+    }).replaceAll("\n", `\n${continuation}`);
   }
 
   private requireTerminal(): void {
