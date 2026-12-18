@@ -97,6 +97,10 @@ returns `false`. `text`, `password`, `select`, and `search` throw because they
 require an interactive terminal. `task` reports progress as plain lines instead
 of animating a spinner.
 
+Concurrent tasks share one terminal display, with a separate row for each task.
+Progress from one task keeps the other rows visible. Each task still returns its
+own result or throws its original error.
+
 `search` accepts ordered choices with labels, descriptions and optional group
 names. It displays group headings and can collapse one group behind a counted
 disclosure row. Typing searches every choice, including collapsed choices. Enter

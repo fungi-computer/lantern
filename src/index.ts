@@ -32,6 +32,14 @@ export class Cli {
   private readonly brand: CliBrand;
   private readonly columns: number;
   private readonly cancelHint: string;
+  private progress:
+    | {
+        log: ReturnType<typeof prompts.taskLog>;
+        title: string;
+        active: number;
+        failed: boolean;
+      }
+    | undefined;
 
   constructor(options: CliOptions) {
     this.input = options.input ?? process.stdin;
@@ -144,6 +152,10 @@ export class Cli {
 
   /** A non-fatal problem and the exact step that works around it. */
   warn(title: string, next: string): void {
+    if (this.progress !== undefined) {
+      this.progress.log.group(`Warning: ${title}`).message(next);
+      return;
+    }
     if (this.interactive) {
       prompts.log.warn(this.prose(title), { output: this.output });
       prompts.log.message(this.prose(next), {
@@ -184,28 +196,46 @@ export class Cli {
     message: string,
     work: (update: (message: string) => void) => Promise<T>,
   ): Promise<T> {
-    const progress =
-      this.interactive && !this.noColor && this.columns > 0
-        ? prompts.taskLog({ title: message, output: this.output, limit: 1 })
-        : undefined;
-    if (!progress) this.step(message);
+    // Independent taskLog instances erase each other's terminal rows. One
+    // native log owns this Cli's overlapping work; each task owns one group.
+    let progress = this.progress;
+    if (this.interactive && !this.noColor && this.columns > 0) {
+      progress ??= {
+        log: prompts.taskLog({ title: message, output: this.output, limit: 1 }),
+        title: message,
+        active: 0,
+        failed: false,
+      };
+      this.progress = progress;
+      progress.active += 1;
+    }
+    const row = progress?.log.group(message);
+    if (row === undefined) this.step(message);
+    else row.message("starting");
     try {
       let last = message;
       const result = await work((next) => {
         if (next === last) return;
         last = next;
-        if (progress) progress.message(next);
+        if (row) row.message(next);
         else this.step(next);
       });
-      if (progress) progress.success(last);
+      if (row) row.success(last);
       return result;
     } catch (cause) {
-      if (progress)
-        progress.error(
+      if (progress) progress.failed = true;
+      if (row)
+        row.error(
           `${message}: ${cause instanceof Error && cause.name === "AbortError" ? "stopped" : "failed"}`,
-          { showLog: false },
         );
       throw cause;
+    } finally {
+      if (progress !== undefined && --progress.active === 0) {
+        this.progress = undefined;
+        if (progress.failed)
+          progress.log.error(progress.title, { showLog: true });
+        else progress.log.success(progress.title, { showLog: true });
+      }
     }
   }
 

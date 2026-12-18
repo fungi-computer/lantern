@@ -1,5 +1,14 @@
 # @fungi.computer/lantern
 
+## 0.4.10
+
+### Patch Changes
+
+- Changes since 0.4.9:
+
+  - perf(oyster): prepare trials concurrently without a project install
+  - fix(oyster): share package staging and preserve setup failures
+
 ## 0.4.9
 
 ### Patch Changes
