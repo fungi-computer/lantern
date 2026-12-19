@@ -61,7 +61,7 @@ welcome(message): void;
 ##### select()
 
 ```ts
-select<Value>(options): Promise<symbol | Value>;
+select<Value>(options, cancelHint?): Promise<symbol | Value>;
 ```
 
 ###### Type Parameters
@@ -72,9 +72,10 @@ select<Value>(options): Promise<symbol | Value>;
 
 ###### Parameters
 
-| Parameter | Type                       |
-| --------- | -------------------------- |
-| `options` | `SelectOptions`\<`Value`\> |
+| Parameter    | Type                       |
+| ------------ | -------------------------- |
+| `options`    | `SelectOptions`\<`Value`\> |
+| `cancelHint` | `string`                   |
 
 ###### Returns
 

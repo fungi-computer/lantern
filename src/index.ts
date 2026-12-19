@@ -74,9 +74,10 @@ export class Cli {
 
   select<Value>(
     options: prompts.SelectOptions<Value>,
+    cancelHint = this.cancelHint,
   ): Promise<Value | symbol> {
     this.requireTerminal();
-    return selectPrompt(options, this.input, this.output, this.cancelHint);
+    return selectPrompt(options, this.input, this.output, cancelHint);
   }
 
   text(options: prompts.TextOptions): Promise<string | symbol> {

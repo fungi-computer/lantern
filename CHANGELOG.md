@@ -1,5 +1,13 @@
 # @fungi.computer/lantern
 
+## 0.4.11
+
+### Patch Changes
+
+- Changes since 0.4.10:
+
+  - fix(spore): keep setup navigation in chat and verify api key status
+
 ## 0.4.10
 
 ### Patch Changes

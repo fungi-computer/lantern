@@ -51,3 +51,28 @@ it.each(["select", "text", "password", "search"] as const)(
     }
   },
 );
+
+it("a selection can explain its own Escape action without changing nested prompts", async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  const cli = new Cli({ brand: "fungi", interactive: true, input, output });
+  let displayed = "";
+  output.on("data", (chunk: Buffer) => {
+    displayed += chunk.toString();
+  });
+  const question = {
+    message: "Choose",
+    options: [{ value: "one", label: "One" }],
+  };
+  const top = cli.select(question, "Esc to skip");
+  const hint = displayed;
+  input.write("\u001b");
+  expect(isCancel(await top)).toBe(true);
+  expect(hint).toContain("Esc to skip");
+  displayed = "";
+  const nested = cli.select(question);
+  const next = displayed;
+  input.write("\u001b");
+  expect(isCancel(await nested)).toBe(true);
+  expect(next).toContain("Esc to go back");
+});
