@@ -35,7 +35,6 @@ export class Cli {
   private progress:
     | {
         log: ReturnType<typeof prompts.taskLog>;
-        title: string;
         active: number;
         failed: boolean;
       }
@@ -202,8 +201,11 @@ export class Cli {
     let progress = this.progress;
     if (this.interactive && !this.noColor && this.columns > 0) {
       progress ??= {
-        log: prompts.taskLog({ title: message, output: this.output, limit: 1 }),
-        title: message,
+        log: prompts.taskLog({
+          title: "Progress",
+          output: this.output,
+          limit: 1,
+        }),
         active: 0,
         failed: false,
       };
@@ -211,6 +213,8 @@ export class Cli {
       progress.active += 1;
     }
     const row = progress?.log.group(message);
+    const detail = (line: string): string =>
+      line.startsWith(`${message} · `) ? line.slice(message.length + 3) : line;
     if (row === undefined) this.step(message);
     else row.message("starting");
     try {
@@ -218,10 +222,10 @@ export class Cli {
       const result = await work((next) => {
         if (next === last) return;
         last = next;
-        if (row) row.message(next);
+        if (row) row.message(detail(next));
         else this.step(next);
       });
-      if (row) row.success(last);
+      if (row) row.success(last === message ? "done" : detail(last));
       return result;
     } catch (cause) {
       if (progress) progress.failed = true;
@@ -233,9 +237,8 @@ export class Cli {
     } finally {
       if (progress !== undefined && --progress.active === 0) {
         this.progress = undefined;
-        if (progress.failed)
-          progress.log.error(progress.title, { showLog: true });
-        else progress.log.success(progress.title, { showLog: true });
+        if (progress.failed) progress.log.error("Progress", { showLog: true });
+        else progress.log.success("Progress", { showLog: true });
       }
     }
   }

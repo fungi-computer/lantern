@@ -1,5 +1,13 @@
 # @fungi.computer/lantern
 
+## 0.4.12
+
+### Patch Changes
+
+- Changes since 0.4.11:
+
+  - fix(lantern): show each terminal progress phase once
+
 ## 0.4.11
 
 ### Patch Changes

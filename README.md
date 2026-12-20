@@ -40,8 +40,9 @@ noninteractive task output in [`test/terminal.test.ts`](test/terminal.test.ts).
 
 ### Show a welcome banner and a task
 
-`cli.welcome` and `cli.task` print the brand label and a progress line. See the
-Quick start.
+`cli.welcome` and `cli.task` print the brand label and progress. Concurrent
+tasks share one Progress log, with one heading for each step. See the Quick
+start.
 
 ### Print a checklist
 
