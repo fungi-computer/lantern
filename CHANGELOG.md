@@ -1,5 +1,16 @@
 # @fungi.computer/lantern
 
+## 0.4.13
+
+### Patch Changes
+
+- Changes since 0.4.12:
+
+  - fix(tooling): pack each package once for every stranger proof
+
+- Updated dependencies
+  - @fungi.computer/stipe@0.1.4
+
 ## 0.4.12
 
 ### Patch Changes
