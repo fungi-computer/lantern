@@ -1,5 +1,12 @@
 # @fungi.computer/lantern
 
+## 0.4.14
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/stipe@0.1.5
+
 ## 0.4.13
 
 ### Patch Changes

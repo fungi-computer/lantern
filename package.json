@@ -1,6 +1,6 @@
 {
   "name": "@fungi.computer/lantern",
-  "version": "0.4.13",
+  "version": "0.4.14",
   "author": "Levi <levi@technomancy.dev>",
   "description": "Shared Fungi terminal wordmarks, Clack interaction and progress",
   "type": "module",
@@ -32,7 +32,7 @@
   "dependencies": {
     "@clack/core": "1.4.3",
     "@clack/prompts": "1.7.0",
-    "@fungi.computer/stipe": "0.1.4",
+    "@fungi.computer/stipe": "0.1.5",
     "fast-wrap-ansi": "0.2.2"
   },
   "devDependencies": {
