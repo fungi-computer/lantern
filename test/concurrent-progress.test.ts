@@ -81,4 +81,4 @@ it("keeps both concurrent tasks visible in a real terminal", async () => {
       terminal.dispose();
     }
   }
-}, 20_000);
+});

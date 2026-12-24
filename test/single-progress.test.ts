@@ -107,5 +107,4 @@ it.each(["Creating my-oyster", "Starting Oyster"])(
       }
     }
   },
-  20000,
 );
